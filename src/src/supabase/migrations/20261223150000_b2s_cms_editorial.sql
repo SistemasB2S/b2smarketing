@@ -195,3 +195,11 @@ using (bucket_id = 'b2s-editorial' and coalesce((select auth.jwt() -> 'app_metad
 with check (bucket_id = 'b2s-editorial' and coalesce((select auth.jwt() -> 'app_metadata' ->> 'role'),'') in ('admin','editor'));
 create policy b2s_editorial_delete_admin on storage.objects for delete to authenticated
 using (bucket_id = 'b2s-editorial' and coalesce((select auth.jwt() -> 'app_metadata' ->> 'role'),'') in ('admin','editor'));
+
+insert into b2s_cms.taxonomy_terms (taxonomy, slug, labels, sort_order) values
+  ('capability', 'brand', '{"en":"Brand","pt-br":"Brand","es":"Marca"}', 1),
+  ('capability', 'sales', '{"en":"Sales","pt-br":"Sales","es":"Ventas"}', 2),
+  ('capability', 'software', '{"en":"Software","pt-br":"Software","es":"Software"}', 3),
+  ('segment', 'industrial-b2b', '{"en":"Industrial B2B","pt-br":"Industrial B2B","es":"Industrial B2B"}', 1),
+  ('segment', 'business-growth', '{"en":"Business Growth","pt-br":"Crescimento de negócios","es":"Crecimiento empresarial"}', 2)
+on conflict (taxonomy, slug) do update set labels = excluded.labels, sort_order = excluded.sort_order;
