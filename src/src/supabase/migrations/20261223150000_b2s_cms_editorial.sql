@@ -180,3 +180,18 @@ with check (coalesce((select auth.jwt() -> 'app_metadata' ->> 'role'),'') in ('a
 
 grant select on all tables in schema b2s_cms to authenticated;
 grant insert, update, delete on all tables in schema b2s_cms to authenticated;
+
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('b2s-editorial', 'b2s-editorial', false, 20971520,
+  array['image/jpeg','image/png','image/webp','image/svg+xml','application/pdf','video/mp4'])
+on conflict (id) do nothing;
+
+create policy b2s_editorial_read_admin on storage.objects for select to authenticated
+using (bucket_id = 'b2s-editorial' and coalesce((select auth.jwt() -> 'app_metadata' ->> 'role'),'') in ('admin','editor'));
+create policy b2s_editorial_insert_admin on storage.objects for insert to authenticated
+with check (bucket_id = 'b2s-editorial' and coalesce((select auth.jwt() -> 'app_metadata' ->> 'role'),'') in ('admin','editor'));
+create policy b2s_editorial_update_admin on storage.objects for update to authenticated
+using (bucket_id = 'b2s-editorial' and coalesce((select auth.jwt() -> 'app_metadata' ->> 'role'),'') in ('admin','editor'))
+with check (bucket_id = 'b2s-editorial' and coalesce((select auth.jwt() -> 'app_metadata' ->> 'role'),'') in ('admin','editor'));
+create policy b2s_editorial_delete_admin on storage.objects for delete to authenticated
+using (bucket_id = 'b2s-editorial' and coalesce((select auth.jwt() -> 'app_metadata' ->> 'role'),'') in ('admin','editor'));
