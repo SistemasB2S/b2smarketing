@@ -180,6 +180,9 @@ with check (coalesce((select auth.jwt() -> 'app_metadata' ->> 'role'),'') in ('a
 
 grant select on all tables in schema b2s_cms to authenticated;
 grant insert, update, delete on all tables in schema b2s_cms to authenticated;
+grant usage, select on all sequences in schema b2s_cms to authenticated;
+alter role authenticator set pgrst.db_schemas = 'public,b2s_cms';
+grant usage on schema b2s_cms to anon, authenticated, service_role;
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('b2s-editorial', 'b2s-editorial', false, 20971520,
@@ -203,3 +206,28 @@ insert into b2s_cms.taxonomy_terms (taxonomy, slug, labels, sort_order) values
   ('segment', 'industrial-b2b', '{"en":"Industrial B2B","pt-br":"Industrial B2B","es":"Industrial B2B"}', 1),
   ('segment', 'business-growth', '{"en":"Business Growth","pt-br":"Crescimento de negócios","es":"Crecimiento empresarial"}', 2)
 on conflict (taxonomy, slug) do update set labels = excluded.labels, sort_order = excluded.sort_order;
+
+create table if not exists b2s_cms.admin_members (
+  id uuid primary key default gen_random_uuid(),
+  email text not null unique,
+  role text not null default 'editor' check (role in ('admin','editor')),
+  active boolean not null default true,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+insert into b2s_cms.admin_members (email, role, active)
+values ('valente@b2smarketing.com', 'admin', true)
+on conflict (email) do update set role = excluded.role, active = excluded.active, updated_at = now();
+
+alter table b2s_cms.admin_members enable row level security;
+grant select on b2s_cms.admin_members to authenticated;
+create policy admin_members_read_self on b2s_cms.admin_members for select to authenticated
+using (lower(email) = lower(coalesce(auth.jwt() ->> 'email','')));
+
+create or replace function b2s_cms.is_editor()
+returns boolean language sql stable set search_path = b2s_cms, public as $$
+  select exists (select 1 from b2s_cms.admin_members
+    where lower(email) = lower(coalesce(auth.jwt() ->> 'email',''))
+      and active = true and role in ('admin','editor'));
+$$;
