@@ -1,30 +1,11 @@
-import { createHash } from 'node:crypto'
 import { NextRequest, NextResponse } from 'next/server'
+import { consumeRateLimit } from '@/lib/rate-limit'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
 
-const windows = new Map<string, { startedAt: number; count: number }>()
-
-function clientHash(request: NextRequest) {
-  const forwarded = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown'
-  const agent = request.headers.get('user-agent') || 'unknown'
-  return createHash('sha256').update(`${forwarded}|${agent}`).digest('hex')
-}
-
-function allowed(hash: string) {
-  const now = Date.now()
-  const current = windows.get(hash)
-  if (!current || now - current.startedAt > 10 * 60 * 1000) {
-    windows.set(hash, { startedAt: now, count: 1 })
-    return true
-  }
-  current.count += 1
-  return current.count <= 3
-}
-
 export async function POST(request: NextRequest) {
-  if (!allowed(clientHash(request))) return NextResponse.json({ ok: false, error: 'Too many requests. Please try again later.' }, { status: 429 })
+  if (!(await consumeRateLimit(request, 'admin-link', 3, 600, true))) return NextResponse.json({ ok: false, error: 'Too many requests. Please try again later.' }, { status: 429 })
 
   let email = ''
   try {
