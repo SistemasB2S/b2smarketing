@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { SiteFooter, SiteHeader, localHref, type SiteLang } from './site-chrome'
+import { ContactWidget } from './contact-widget'
 
 const c = {
   en: { kicker: 'B2S MARKETING · BUSINESS GROWTH PARTNER', title: 'Create Demand. Drive Sales. Enable Scale.', intro: 'Industrial marketing, sales strategy and custom software working as one growth system.', explore: 'Explore our capabilities', what: 'One partner. Three capabilities. Everything connected.', work: 'Work that moves businesses forward.', approach: 'Understand. Structure. Accelerate.', talk: 'Ready to move your business forward?', start: 'Start the conversation' },
@@ -16,5 +17,5 @@ export function HomePage({ lang }: { lang: SiteLang }) {
     <section className="b2s-home-section b2s-home-work"><div><p className="b2s-home-kicker">04 / SELECTED WORK</p><h2>{t.work}</h2></div><div className="b2s-home-projects"><span>Itron</span><span>Helukabel</span><span>Waloria</span></div></section>
     <section className="b2s-home-section b2s-home-approach"><div><p className="b2s-home-kicker">05 / OUR APPROACH</p><h2>{t.approach}</h2></div><p>{lang === 'en' ? 'A data-driven method for turning opportunities into growth.' : lang === 'pt-br' ? 'Um método orientado por dados para transformar oportunidades em crescimento.' : 'Un método basado en datos para convertir oportunidades en crecimiento.'}</p></section>
     <section className="b2s-home-cta"><p className="b2s-home-kicker">08 / LET’S TALK</p><h2>{t.talk}</h2><Link className="b2s-home-button light" href={localHref(lang, 'contact')}>{t.start} <span>→</span></Link></section>
-    </main><SiteFooter lang={lang}/></div>
+    </main><SiteFooter lang={lang}/><ContactWidget lang={lang}/></div>
 }
