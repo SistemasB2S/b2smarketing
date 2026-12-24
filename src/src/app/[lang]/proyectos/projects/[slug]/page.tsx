@@ -1,2 +1,4 @@
 import { ComplementaryPage } from '@/components/complementary'
-export default async function Page({params}:{params:Promise<{lang:string;slug:string}>}){const {slug}=await params;return <ComplementaryPage kind="projects" slug={slug} lang="es" />}
+import PublicEditorialPage from '@/components/public-editorial-page'
+import { fetchPublicEditorial } from '@/lib/public-editorial'
+export default async function Page({params}:{params:Promise<{lang:string;slug:string}>}){const {slug}=await params;const record=await fetchPublicEditorial(slug,'es','project');return record?<PublicEditorialPage record={record} lang="es"/>:<ComplementaryPage kind="projects" slug={slug} lang="es" />}
