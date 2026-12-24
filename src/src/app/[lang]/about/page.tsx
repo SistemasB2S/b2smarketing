@@ -1,0 +1,4 @@
+import { ComplementaryPage } from '@/components/complementary'
+import { type SiteLocale, siteMetadata } from '@/lib/page-metadata'
+export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }) { const { lang } = await params; const locale = (lang === 'pt-br' || lang === 'es' ? lang : 'en') as SiteLocale; return siteMetadata(locale, '/about/ecosystem', { en: 'About Us', 'pt-br': 'Sobre nós', es: 'Sobre nosotros' }, { en: 'Our ecosystem and approach to business growth.', 'pt-br': 'Nosso ecossistema e abordagem para o crescimento empresarial.', es: 'Nuestro ecosistema y enfoque para el crecimiento empresarial.' }) }
+export default async function Page({ params }: { params: Promise<{ lang: string }> }) { const { lang } = await params; const locale = lang === 'pt-br' || lang === 'es' ? lang : 'en'; return <ComplementaryPage kind="ecosystem" lang={locale} /> }

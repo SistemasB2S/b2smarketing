@@ -16,14 +16,14 @@ export function localizedRoute(locale: SiteLocale, englishPath: string) {
 
 export function siteMetadata(locale: SiteLocale, englishPath: string, title: Copy, description: Copy, image = '/photos/engineering.webp'): Metadata {
   const canonicalPath = `/${locale}${localizedRoute(locale, englishPath)}`
-  const languages = Object.fromEntries((['en', 'pt-br', 'es'] as SiteLocale[]).map((language) => [language === 'en' ? 'en-US' : language === 'pt-br' ? 'pt-BR' : 'es', `https://b2smarketing.com/${language}${localizedRoute(language, englishPath)}`]))
+  const languages = Object.fromEntries((['en', 'pt-br', 'es'] as SiteLocale[]).map((language) => [language === 'en' ? 'en-US' : language === 'pt-br' ? 'pt-BR' : 'es', `https://www.b2smarketing.com/${language}${localizedRoute(language, englishPath)}`]))
   const value = title[locale]
   const summary = description[locale]
   return {
     title: `${value} | B2S Marketing`,
     description: summary,
-    alternates: { canonical: `https://b2smarketing.com${canonicalPath}`, languages },
-    openGraph: { type: 'website', siteName: 'B2S Marketing', title: `${value} | B2S Marketing`, description: summary, url: `https://b2smarketing.com${canonicalPath}`, images: [{ url: `https://b2smarketing.com${image}`, alt: value }] },
-    twitter: { card: 'summary_large_image', title: `${value} | B2S Marketing`, description: summary, images: [`https://b2smarketing.com${image}`] },
+    alternates: { canonical: `https://www.b2smarketing.com${canonicalPath}`, languages },
+    openGraph: { type: 'website', siteName: 'B2S Marketing', title: `${value} | B2S Marketing`, description: summary, url: `https://www.b2smarketing.com${canonicalPath}`, images: [{ url: `https://www.b2smarketing.com${image}`, alt: value }] },
+    twitter: { card: 'summary_large_image', title: `${value} | B2S Marketing`, description: summary, images: [`https://www.b2smarketing.com${image}`] },
   }
 }

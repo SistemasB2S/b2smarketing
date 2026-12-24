@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { useMemo, useState } from 'react'
+import { SiteFooter, SiteHeader } from './site-chrome'
 
 type Lang = 'en' | 'pt-br' | 'es'
 type PageKind = 'ecosystem' | 'leadership' | 'people' | 'global' | 'cases' | 'results' | 'projects' | 'insight'
@@ -92,7 +93,7 @@ const hero: Record<PageKind, Copy> = {
 
 function Shell({ children, lang }: { children: React.ReactNode; lang: Lang }) {
   const t = ui[lang]
-  return <div className="b2s-complementary"><style dangerouslySetInnerHTML={{__html:styles}}/><nav className="b2s-local-nav" aria-label={t.about}><Link href={langPath(lang,localizedPath(lang,'/about'))}>{t.about}</Link><span> / </span><Link href={langPath(lang,localizedPath(lang,'/our-work'))}>{t.work}</Link></nav>{children}<section className="b2s-cta"><p className="b2s-kicker">{t.talk}</p><h2>{t.next}</h2><p>{copy(c('Every business has a next level. Let us understand the challenge and structure the path to growth.','Cada negócio tem um próximo nível. Vamos entender o desafio e estruturar o caminho para o crescimento.','Cada negocio tiene un siguiente nivel. Comprendamos el desafío y estructuremos el camino hacia el crecimiento.'),lang)}</p><Link className="b2s-button light" href={langPath(lang,localizedPath(lang,'/contact'))}>{t.talk} <span>→</span></Link></section></div>
+  return <div className="b2s-complementary"><style dangerouslySetInnerHTML={{__html:styles}}/><SiteHeader lang={lang}/><nav className="b2s-local-nav" aria-label={t.about}><Link href={langPath(lang,localizedPath(lang,'/about'))}>{t.about}</Link><span> / </span><Link href={langPath(lang,localizedPath(lang,'/our-work'))}>{t.work}</Link></nav>{children}<section className="b2s-cta"><p className="b2s-kicker">{t.talk}</p><h2>{t.next}</h2><p>{copy(c('Every business has a next level. Let us understand the challenge and structure the path to growth.','Cada negócio tem um próximo nível. Vamos entender o desafio e estruturar o caminho para o crescimento.','Cada negocio tiene un siguiente nivel. Comprendamos el desafío y estructuremos el camino hacia el crecimiento.'),lang)}</p><Link className="b2s-button light" href={langPath(lang,localizedPath(lang,'/contact'))}>{t.talk} <span>→</span></Link></section><SiteFooter lang={lang}/></div>
 }
 
 function Hero({ kind, lang, label }: { kind: PageKind; lang: Lang; label: string }) { return <header className="b2s-page-hero"><div><p className="b2s-kicker">{label}</p><h1>{copy(hero[kind],lang)}</h1></div><div className="b2s-hero-media"><img src="/photos/engineering.webp" alt="" /></div></header> }
