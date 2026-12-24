@@ -4,9 +4,9 @@ export type SiteLocale = 'en' | 'pt-br' | 'es'
 type Copy = Record<SiteLocale, string>
 
 const roots: Record<SiteLocale, Record<string, string>> = {
-  en: { '/about': '/about', '/our-work': '/our-work', '/insights': '/insights', '/careers': '/careers' },
-  'pt-br': { '/about': '/sobre', '/our-work': '/projetos', '/insights': '/conteudos', '/careers': '/carreiras' },
-  es: { '/about': '/nosotros', '/our-work': '/proyectos', '/insights': '/contenidos', '/careers': '/carreras' },
+  en: { '/about': '/about', '/our-work': '/our-work', '/insights': '/insights', '/careers': '/careers', '/contact': '/contact' },
+  'pt-br': { '/about': '/sobre', '/our-work': '/projetos', '/insights': '/conteudos', '/careers': '/carreiras', '/contact': '/contato' },
+  es: { '/about': '/nosotros', '/our-work': '/proyectos', '/insights': '/contenidos', '/careers': '/carreras', '/contact': '/contacto' },
 }
 
 export function localizedRoute(locale: SiteLocale, englishPath: string) {
