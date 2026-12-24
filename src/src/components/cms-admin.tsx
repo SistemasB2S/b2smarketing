@@ -144,7 +144,7 @@ export default function CmsAdmin({ supabaseUrl, supabaseKey }: Props) {
   const requestLink = async (event: FormEvent) => {
     event.preventDefault(); setBusy(true); setMessage('')
     try {
-      const response = await fetch(`${supabaseUrl}/auth/v1/otp`, { method: 'POST', headers: { apikey: supabaseKey, 'Content-Type': 'application/json' }, body: JSON.stringify({ email: email.trim().toLowerCase(), create_user: true, options: { email_redirect_to: `${window.location.origin}/admin` } }) })
+      const response = await fetch('/api/admin/request-link', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: email.trim().toLowerCase() }) })
       if (!response.ok) throw new Error('Não foi possível enviar o link de acesso.')
       setMessage('Link de acesso enviado. Verifique o e-mail autorizado.')
     } catch (error) { setMessage(error instanceof Error ? error.message : 'Erro ao solicitar acesso.') } finally { setBusy(false) }
