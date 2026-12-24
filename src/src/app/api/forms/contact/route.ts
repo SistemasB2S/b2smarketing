@@ -1,5 +1,5 @@
-import { createHash } from 'node:crypto'
 import { NextRequest, NextResponse } from 'next/server'
+import { consumeRateLimit, requestFingerprint } from '@/lib/rate-limit'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -19,28 +19,10 @@ type ContactPayload = {
   utm?: Record<string, string>
 }
 
-const windows = new Map<string, { startedAt: number; count: number }>()
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 function text(value: unknown, max = 2000) {
   return typeof value === 'string' ? value.trim().slice(0, max) : ''
-}
-
-function clientHash(request: NextRequest) {
-  const forwarded = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown'
-  const agent = request.headers.get('user-agent') || 'unknown'
-  return createHash('sha256').update(`${forwarded}|${agent}`).digest('hex')
-}
-
-function rateLimit(hash: string) {
-  const now = Date.now()
-  const current = windows.get(hash)
-  if (!current || now - current.startedAt > 10 * 60 * 1000) {
-    windows.set(hash, { startedAt: now, count: 1 })
-    return true
-  }
-  current.count += 1
-  return current.count <= 8
 }
 
 async function readPayload(request: NextRequest): Promise<ContactPayload> {
@@ -51,8 +33,8 @@ async function readPayload(request: NextRequest): Promise<ContactPayload> {
 }
 
 export async function POST(request: NextRequest) {
-  const hash = clientHash(request)
-  if (!rateLimit(hash)) return NextResponse.json({ ok: false, error: 'Too many requests. Please try again later.' }, { status: 429 })
+  const hash = requestFingerprint(request)
+  if (!(await consumeRateLimit(request, 'contact', 8, 600))) return NextResponse.json({ ok: false, error: 'Too many requests. Please try again later.' }, { status: 429 })
 
   let payload: ContactPayload
   try {
