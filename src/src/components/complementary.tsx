@@ -10,7 +10,17 @@ type Project = { name: string; capability: 'Brand' | 'Sales' | 'Software'; indus
 
 const c = (en: string, pt: string, es: string): Copy => ({ en, 'pt-br': pt, es })
 const copy = (value: Copy, lang: Lang) => value[lang]
-const langPath = (lang: Lang, path: string) => `/${lang}${path}`
+const localizedPath = (lang: Lang, path: string) => {
+  const roots: Record<Lang, Record<string, string>> = {
+    en: { '/about': '/about', '/our-work': '/our-work', '/contact': '/contact', '/careers': '/careers', '/brand': '/brand' },
+    'pt-br': { '/about': '/sobre', '/our-work': '/projetos', '/contact': '/contato', '/careers': '/carreiras', '/brand': '/marca' },
+    es: { '/about': '/nosotros', '/our-work': '/proyectos', '/contact': '/contacto', '/careers': '/carreras', '/brand': '/marca' },
+  }
+  const root = Object.keys(roots.en).find((key) => path === key || path.startsWith(`${key}/`))
+  if (!root) return path
+  return `${roots[lang][root]}${path.slice(root.length)}`
+}
+const langPath = (lang: Lang, path: string) => `/${lang}${localizedPath(lang,path)}`
 const capabilityLabel = (cap: Project['capability'], lang: Lang) => copy(c(cap, cap === 'Brand' ? 'Marca' : cap === 'Sales' ? 'Vendas' : 'Software', cap === 'Brand' ? 'Marca' : cap === 'Sales' ? 'Ventas' : 'Software'), lang)
 const industryLabel = (industry: string, lang: Lang) => {
   const labels: Record<string, Copy> = {
@@ -82,12 +92,12 @@ const hero: Record<PageKind, Copy> = {
 
 function Shell({ children, lang }: { children: React.ReactNode; lang: Lang }) {
   const t = ui[lang]
-  return <div className="b2s-complementary"><style dangerouslySetInnerHTML={{__html:styles}}/><nav className="b2s-local-nav" aria-label={t.about}><Link href={langPath(lang,'/about')}>{t.about}</Link><span> / </span><Link href={langPath(lang,'/our-work')}>{t.work}</Link></nav>{children}<section className="b2s-cta"><p className="b2s-kicker">{t.talk}</p><h2>{t.next}</h2><p>{copy(c('Every business has a next level. Let us understand the challenge and structure the path to growth.','Cada negócio tem um próximo nível. Vamos entender o desafio e estruturar o caminho para o crescimento.','Cada negocio tiene un siguiente nivel. Comprendamos el desafío y estructuremos el camino hacia el crecimiento.'),lang)}</p><Link className="b2s-button light" href={langPath(lang,'/contact')}>{t.talk} <span>→</span></Link></section></div>
+  return <div className="b2s-complementary"><style dangerouslySetInnerHTML={{__html:styles}}/><nav className="b2s-local-nav" aria-label={t.about}><Link href={langPath(lang,localizedPath(lang,'/about'))}>{t.about}</Link><span> / </span><Link href={langPath(lang,localizedPath(lang,'/our-work'))}>{t.work}</Link></nav>{children}<section className="b2s-cta"><p className="b2s-kicker">{t.talk}</p><h2>{t.next}</h2><p>{copy(c('Every business has a next level. Let us understand the challenge and structure the path to growth.','Cada negócio tem um próximo nível. Vamos entender o desafio e estruturar o caminho para o crescimento.','Cada negocio tiene un siguiente nivel. Comprendamos el desafío y estructuremos el camino hacia el crecimiento.'),lang)}</p><Link className="b2s-button light" href={langPath(lang,localizedPath(lang,'/contact'))}>{t.talk} <span>→</span></Link></section></div>
 }
 
 function Hero({ kind, lang, label }: { kind: PageKind; lang: Lang; label: string }) { return <header className="b2s-page-hero"><div><p className="b2s-kicker">{label}</p><h1>{copy(hero[kind],lang)}</h1></div><div className="b2s-hero-media"><img src="/photos/engineering.webp" alt="" /></div></header> }
 function Section({ eyebrow, title, children, dark=false }: { eyebrow?: string; title: string; children: React.ReactNode; dark?: boolean }) { return <section className={`b2s-section${dark?' dark':''}`}><div className="b2s-section-head">{eyebrow&&<p className="b2s-kicker">{eyebrow}</p>}<h2>{title}</h2></div><div className="b2s-section-body">{children}</div></section> }
-function Button({ href, children, lang }: { href: string; children: React.ReactNode; lang: Lang }) { return <Link className="b2s-button" href={langPath(lang,href)}>{children} <span>→</span></Link> }
+function Button({ href, children, lang }: { href: string; children: React.ReactNode; lang: Lang }) { return <Link className="b2s-button" href={langPath(lang,localizedPath(lang,href))}>{children} <span>→</span></Link> }
 
 function Ecosystem({ lang }: { lang: Lang }) {
   const t=ui[lang]; const businesses=[
