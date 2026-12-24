@@ -31,6 +31,8 @@ function allowed(hash: string) {
 
 async function readPayload(request: NextRequest) {
   const type = request.headers.get('content-type') || ''
+  const declaredLength = Number(request.headers.get('content-length') || 0)
+  if (declaredLength > 3 * 1024 * 1024) throw new Error('payload-too-large')
   if (type.includes('application/json')) return { values: (await request.json()) as Record<string, unknown>, resumeHex: null as string | null }
   const form = await request.formData()
   const values: Record<string, unknown> = {}
@@ -38,9 +40,15 @@ async function readPayload(request: NextRequest) {
   const file = form.get('resume')
   let resumeHex: string | null = null
   if (file && typeof file === 'object' && 'arrayBuffer' in file && 'size' in file) {
-    const size = Number(file.size || 0)
+    const uploaded = file as File
+    const size = Number(uploaded.size || 0)
     if (size > 2 * 1024 * 1024) throw new Error('resume-too-large')
-    if (size > 0) resumeHex = `\\x${Buffer.from(await file.arrayBuffer()).toString('hex')}`
+    if (size > 0) {
+      if (typeof uploaded.type === 'string' && uploaded.type !== 'application/pdf') throw new Error('resume-not-pdf')
+      const bytes = Buffer.from(await uploaded.arrayBuffer())
+      if (bytes.subarray(0, 5).toString('ascii') !== '%PDF-') throw new Error('resume-not-pdf')
+      resumeHex = `\\x${bytes.toString('hex')}`
+    }
   }
   return { values, resumeHex }
 }
@@ -56,7 +64,10 @@ export async function POST(request: NextRequest) {
     values = parsed.values
     resumeHex = parsed.resumeHex
   } catch (error) {
-    return NextResponse.json({ ok: false, error: error instanceof Error && error.message === 'resume-too-large' ? 'The PDF must be 2 MB or smaller.' : 'Invalid application payload.' }, { status: 400 })
+    const message = error instanceof Error ? error.message : ''
+    if (message === 'resume-too-large' || message === 'payload-too-large') return NextResponse.json({ ok: false, error: 'The PDF must be 2 MB or smaller.' }, { status: 413 })
+    if (message === 'resume-not-pdf') return NextResponse.json({ ok: false, error: 'Only valid PDF resumes are accepted.' }, { status: 400 })
+    return NextResponse.json({ ok: false, error: 'Invalid application payload.' }, { status: 400 })
   }
   if (text(values.website, 200)) return NextResponse.json({ ok: true })
 
